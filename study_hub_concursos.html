@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Hub Concursos | Plataforma Inteligente de Estudos</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos Customizados para 3D Flashcards, Barras de Rolagem e Transições */
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Efeito 3D Flashcard */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
+    }
+
+    /* Animação suave de entrada */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast / Sistema de Notificações (Substitui alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal de Confirmação Customizado (Substitui confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 text-amber-500 mb-3">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+        </svg>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirmar Ação</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Superior -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Marca -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white block leading-none">Study Hub</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-500">Concursos Públicos</span>
+        </div>
+      </div>
+
+      <!-- Seletor de Foco / Cargo (Desktop & Tablet) -->
+      <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Cargo Foco:</span>
+        <select id="cargo-selector" onchange="handleCargoChange(this.value)" class="bg-transparent text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer pr-2">
+          <option value="aee">Professor de Educação Especial / AEE</option>
+          <option value="adm">Auxiliar / Técnico Administrativo</option>
+          <option value="custom">Personalizado (Meu Edital)</option>
+        </select>
+      </div>
+
+      <!-- Ações Rápidas (Mini Pomodoro + Tema + Backup) -->
+      <div class="flex items-center gap-2">
+        <!-- Mini badge Pomodoro clicável -->
+        <button onclick="switchTab('pomodoro')" title="Abrir Cronômetro Pomodoro" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+          <span id="header-timer-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="header-timer-display">25:00</span>
+        </button>
+
+        <!-- Botão Tema Claro/Escuro -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <!-- Ícone Sol (Dark Mode ativo) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+          </svg>
+          <!-- Ícone Lua (Light Mode ativo) -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra Mobile Seletor de Cargo -->
+    <div class="md:hidden px-4 py-2 bg-slate-100/80 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0">Foco:</span>
+      <select id="cargo-selector-mobile" onchange="handleCargoChange(this.value)" class="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none">
+        <option value="aee">Professor de Educação Especial / AEE</option>
+        <option value="adm">Auxiliar / Técnico Administrativo</option>
+        <option value="custom">Personalizado (Meu Edital)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Layout Principal: Navegação Lateral (Desktop) / Barra de Abas (Mobile) + Conteúdo -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+    <!-- Navegação Lateral / Superior -->
+    <aside class="lg:w-64 shrink-0">
+      <nav aria-label="Menu Principal" class="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 sticky top-20">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-500/20">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+          Dashboard
+        </button>
+
+        <button onclick="switchTab('edital')" data-tab="edital" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Edital Verticalizado
+        </button>
+
+        <button onclick="switchTab('questoes')" data-tab="questoes" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+          </svg>
+          Questões & Simulados
+        </button>
+
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/>
+          </svg>
+          Flashcards Ativos
+        </button>
+
+        <button onclick="switchTab('pomodoro')" data-tab="pomodoro" class="nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Cronômetro Pomodoro
+        </button>
+      </nav>
+
+      <!-- Card de Backup Rápido na Sidebar (Desktop) -->
+      <div class="hidden lg:block mt-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Segurança dos Dados</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">
+          Seus estudos são salvos automaticamente neste navegador. Exporte um backup JSON quando quiser.
+        </p>
+        <div class="flex flex-col gap-2">
+          <button onclick="exportBackup()" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            Exportar Backup JSON
+          </button>
+          <label class="w-full py-2 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-brand-500 text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-2 cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+            Importar JSON
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área Principal Dinâmica -->
+    <main class="flex-1 min-w-0">
+
+      <!-- ========================================================= -->
+      <!-- ABA 1: DASHBOARD DE DESEMPENHO & PROGRESSO                -->
+      <!-- ========================================================= -->
+      <section id="tab-dashboard" class="tab-section fade-in space-y-6">
+        <!-- Banner de Boas-vindas -->
+        <div class="bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide mb-3">
+              Foco Ativo: <span id="dash-cargo-label">Professor de Educação Especial / AEE</span>
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+              Constância vence intensidade. Bora gabaritar!
+            </h1>
+            <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+              Acompanhe seu avanço no edital verticalizado, revise seus flashcards e mantenha a meta diária de questões.
+            </p>
+          </div>
+          <!-- Decoração SVG sutil -->
+          <svg class="hidden sm:block absolute right-6 bottom-0 w-44 h-44 text-white/10" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L1 7l11 5 9-4.09V17h2V7L12 2zm0 12.18L4.74 10.9 12 7.62l7.26 3.28L12 14.18zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+          </svg>
+        </div>
+
+        <!-- 4 Cards de Métricas Principais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Card 1: Edital Concluído -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Edital Concluído</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-edital-pct" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="stat-edital-count" class="text-xs font-medium text-slate-500">0/0 tópicos</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+              <div id="stat-edital-bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Card 2: Questões Resolvidas -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Questões Feitas</span>
+              <div class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-questions-total" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+              <span id="stat-questions-hits" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">0 acertos</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-3">Meta recomendada: 20 questões/dia</p>
+          </div>
+
+          <!-- Card 3: Taxa de Acerto -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Taxa de Acerto</span>
+              <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-accuracy-pct" class="text-3xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="stat-accuracy-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Sem dados</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-3">Alvo competitivo: acima de 80%</p>
+          </div>
+
+          <!-- Card 4: Tempo / Ciclos Pomodoro -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Horas Líquidas</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="stat-study-hours" class="text-3xl font-extrabold text-slate-900 dark:text-white">0h 00m</span>
+              <span id="stat-study-cycles" class="text-xs font-medium text-slate-500">0 ciclos</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-3">Registrado via Cronômetro Foco</p>
+          </div>
+        </div>
+
+        <!-- Progresso Detalhado por Disciplina + Ações Rápidas -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Progresso por Disciplina -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Desempenho por Disciplina</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Avanço da teoria estudada em cada matéria do edital atual</p>
+              </div>
+              <button onclick="switchTab('edital')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                Abrir Edital &rarr;
+              </button>
+            </div>
+            <div id="dashboard-subjects-progress" class="space-y-4">
+              <!-- Renderizado dinamicamente via JS -->
+            </div>
+          </div>
+
+          <!-- Painel de Atalhos e Revisões Pendentes -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Ciclo de Hoje</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">Atalhos rápidos para sua rotina</p>
+
+              <div class="space-y-3">
+                <button onclick="switchTab('questoes')" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-brand-50 dark:bg-slate-800/70 dark:hover:bg-brand-950/40 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left transition group">
+                  <div>
+                    <span class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 block">Resolver Questões</span>
+                    <span class="text-xs text-slate-500">Treinar com gabarito comentado</span>
+                  </div>
+                  <span class="text-brand-600 dark:text-brand-400 font-bold">&rarr;</span>
+                </button>
+
+                <button onclick="switchTab('flashcards')" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-brand-50 dark:bg-slate-800/70 dark:hover:bg-brand-950/40 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left transition group">
+                  <div>
+                    <span class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 block">Revisar Flashcards</span>
+                    <span id="dash-flashcards-count" class="text-xs text-slate-500">0 cards disponíveis</span>
+                  </div>
+                  <span class="text-brand-600 dark:text-brand-400 font-bold">&rarr;</span>
+                </button>
+
+                <button onclick="switchTab('pomodoro')" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-brand-50 dark:bg-slate-800/70 dark:hover:bg-brand-950/40 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-left transition group">
+                  <div>
+                    <span class="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 block">Iniciar Bloco Pomodoro</span>
+                    <span class="text-xs text-slate-500">25 min de concentração total</span>
+                  </div>
+                  <span class="text-brand-600 dark:text-brand-400 font-bold">&rarr;</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-xs text-slate-400">Resetar estatísticas?</span>
+              <button onclick="confirmResetProgress()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400">
+                Zerar Métricas
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 2: EDITAL VERTICALIZADO INTERATIVO                    -->
+      <!-- ========================================================= -->
+      <section id="tab-edital" class="tab-section hidden fade-in space-y-6">
+        <!-- Cabeçalho da Seção + Botões de Gestão -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Edital Verticalizado</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Marque a teoria estudada, revisões periódicas (24h/7d/30d), questões e adicione links ou resumos por tópico.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="toggleNewTopicModal(true)" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+              Novo Tópico / Disciplina
+            </button>
+            <button onclick="exportBackup()" class="lg:hidden px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold">
+              Backup JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulário Expansível para Adicionar Nova Disciplina / Tópico -->
+        <div id="new-topic-panel" class="hidden bg-white dark:bg-slate-900 border border-brand-200 dark:border-brand-900/60 rounded-2xl p-6 shadow-md fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Cadastrar Disciplina ou Tópico no Edital</h3>
+            <button onclick="toggleNewTopicModal(false)" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <form onsubmit="addNewEditalTopic(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Disciplina (existente ou nova)</label>
+              <input id="input-subject-name" list="existing-subjects-list" required placeholder="Ex: Legislação Educacional" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <datalist id="existing-subjects-list"></datalist>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Título do Tópico</label>
+              <input id="input-topic-title" required placeholder="Ex: LDB - Art. 58 a 60 (Educação Especial)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+                Salvar no Edital
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filtro de Busca no Edital -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+            </svg>
+            <input id="edital-search" oninput="renderEdital()" type="text" placeholder="Filtrar tópicos ou palavras-chave no edital..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <select id="edital-status-filter" onchange="renderEdital()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">Todos os Tópicos</option>
+            <option value="pending">Pendentes de Teoria</option>
+            <option value="completed">Teoria Concluída</option>
+          </select>
+        </div>
+
+        <!-- Lista de Disciplinas e Tópicos -->
+        <div id="edital-container" class="space-y-5">
+          <!-- Renderizado via JavaScript -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 3: BANCO DE QUESTÕES & SIMULADOS                      -->
+      <!-- ========================================================= -->
+      <section id="tab-questoes" class="tab-section hidden fade-in space-y-6">
+        <!-- Cabeçalho + Filtros + Cadastrar Nova Questão -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Simulados & Questões Comentadas</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Pratique com questões comentadas no padrão das bancas e acompanhe sua taxa de acerto em tempo real.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="quiz-subject-filter" onchange="filterQuestions()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">Todas as Disciplinas</option>
+            </select>
+            <button onclick="toggleNewQuestionForm()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+              </svg>
+              Nova Questão
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulário para Cadastrar Questão Própria -->
+        <div id="new-question-panel" class="hidden bg-white dark:bg-slate-900 border border-brand-200 dark:border-brand-900/60 rounded-2xl p-6 shadow-md fade-in">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Cadastrar Nova Questão no Banco Local</h3>
+            <button onclick="toggleNewQuestionForm()" class="text-slate-400 hover:text-slate-600">&times;</button>
+          </div>
+          <form onsubmit="addNewQuestion(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Disciplina</label>
+                <input id="q-subject" required placeholder="Ex: Língua Portuguesa" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Banca / Ano / Órgão</label>
+                <input id="q-banca" required placeholder="Ex: CEBRASPE / 2025 / SEDUC" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Enunciado da Questão</label>
+              <textarea id="q-statement" rows="3" required placeholder="Digite o comando da questão..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="q-opt-0" required placeholder="Alternativa A" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="q-opt-1" required placeholder="Alternativa B" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="q-opt-2" required placeholder="Alternativa C" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              <input id="q-opt-3" required placeholder="Alternativa D" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Gabarito Correto</label>
+                <select id="q-correct" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                  <option value="0">Alternativa A</option>
+                  <option value="1">Alternativa B</option>
+                  <option value="2">Alternativa C</option>
+                  <option value="3">Alternativa D</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Comentário / Fundamentação Legal</label>
+                <input id="q-explanation" required placeholder="Explique por que a alternativa está correta..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">
+                Adicionar ao Banco de Questões
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Card da Questão Atual -->
+        <div id="quiz-card-container" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <!-- Renderizado dinamicamente -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 4: FLASHCARDS DE MEMORIZAÇÃO ATIVA                    -->
+      <!-- ========================================================= -->
+      <section id="tab-flashcards" class="tab-section hidden fade-in space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Flashcards de Memorização Ativa</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Clique na carta para virar e avalie sua facilidade de recordação (Repetição Espaçada).
+            </p>
+          </div>
+          <button onclick="toggleNewFlashcardForm()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition flex items-center gap-2 self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Criar Flashcard
+          </button>
+        </div>
+
+        <!-- Formulário de Novo Flashcard -->
+        <div id="new-flashcard-panel" class="hidden bg-white dark:bg-slate-900 border border-brand-200 dark:border-brand-900/60 rounded-2xl p-6 shadow-md fade-in">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4">Novo Cartão de Estudo</h3>
+          <form onsubmit="addNewFlashcard(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Matéria / Tag</label>
+              <input id="fc-tag" required placeholder="Ex: Informática / Atalhos" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Frente (Pergunta / Conceito)</label>
+              <input id="fc-front" required placeholder="Ex: O que é Atendimento Educacional Especializado?" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Verso (Resposta / Bizu)</label>
+              <input id="fc-back" required placeholder="Ex: Serviço complementar ou suplementar, nunca substitutivo..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div class="sm:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="toggleNewFlashcardForm()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800">Cancelar</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Salvar Card</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Área Interativa da Carta 3D -->
+        <div class="max-w-2xl mx-auto space-y-6">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-1">
+            <span id="fc-counter">Card 1 de 1</span>
+            <span id="fc-level-badge" class="px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Novo</span>
+          </div>
+
+          <!-- Container 3D -->
+          <div onclick="flipFlashcard()" class="perspective-1000 w-full h-72 sm:h-80 cursor-pointer select-none group">
+            <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+              <!-- FRENTE -->
+              <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 group-hover:border-brand-400 rounded-3xl p-8 shadow-md flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span id="fc-card-tag" class="px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 text-xs font-bold">
+                    Disciplina
+                  </span>
+                  <span class="text-xs text-slate-400 flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+                    </svg>
+                    Clique para virar
+                  </span>
+                </div>
+                <div class="my-auto text-center">
+                  <p id="fc-card-front" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
+                    Carregando...
+                  </p>
+                </div>
+                <div class="text-center text-xs font-medium text-slate-400">
+                  Frente (Pergunta / Conceito)
+                </div>
+              </div>
+
+              <!-- VERSO -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-600 to-indigo-800 text-white rounded-3xl p-8 shadow-xl flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold">
+                    Gabarito / Bizu
+                  </span>
+                  <span class="text-xs text-indigo-200">Clique para voltar</span>
+                </div>
+                <div class="my-auto text-center">
+                  <p id="fc-card-back" class="text-base sm:text-lg font-medium text-white leading-relaxed">
+                    Resposta...
+                  </p>
+                </div>
+                <div class="text-center text-xs font-medium text-indigo-200">
+                  Avalie seu nível de acerto abaixo
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botões de Repetição Espaçada (Errei / Difícil / Fácil) -->
+          <div class="grid grid-cols-3 gap-3">
+            <button onclick="rateFlashcard('hard')" class="py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-sm transition flex flex-col items-center">
+              <span>Errei</span>
+              <span class="text-[11px] font-normal opacity-80">Revisar logo</span>
+            </button>
+            <button onclick="rateFlashcard('medium')" class="py-3 px-4 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold text-sm transition flex flex-col items-center">
+              <span>Difícil</span>
+              <span class="text-[11px] font-normal opacity-80">Revisar em breve</span>
+            </button>
+            <button onclick="rateFlashcard('easy')" class="py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-sm transition flex flex-col items-center">
+              <span>Fácil</span>
+              <span class="text-[11px] font-normal opacity-80">Dominado</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ABA 5: CRONÔMETRO POMODORO & HISTÓRICO DE SESSÕES         -->
+      <!-- ========================================================= -->
+      <section id="tab-pomodoro" class="tab-section hidden fade-in space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Timer Principal -->
+          <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col items-center text-center">
+            <!-- Modos -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-6">
+              <button id="pomo-mode-focus" onclick="setPomodoroMode('focus')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm transition">
+                Foco (25 min)
+              </button>
+              <button id="pomo-mode-short" onclick="setPomodoroMode('short')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+                Pausa Curta (5 min)
+              </button>
+              <button id="pomo-mode-long" onclick="setPomodoroMode('long')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition">
+                Pausa Longa (15 min)
+              </button>
+            </div>
+
+            <!-- Disciplina vinculada à sessão -->
+            <div class="w-full max-w-xs mb-6">
+              <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Estudando agora:</label>
+              <select id="pomo-subject-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Língua Portuguesa">Língua Portuguesa</option>
+                <option value="Informática">Informática</option>
+                <option value="Raciocínio Lógico">Raciocínio Lógico</option>
+                <option value="Conhecimentos Específicos">Conhecimentos Específicos</option>
+                <option value="Resolução de Questões">Resolução de Questões</option>
+              </select>
+            </div>
+
+            <!-- Visor Gigante -->
+            <div class="relative w-56 h-56 sm:w-64 sm:h-64 rounded-full border-8 border-slate-100 dark:border-slate-800 flex flex-col items-center justify-center mb-8 shadow-inner">
+              <span id="pomo-display" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums">
+                25:00
+              </span>
+              <span id="pomo-status-label" class="text-xs font-semibold uppercase tracking-widest text-brand-600 dark:text-brand-400 mt-2">
+                Pronto para iniciar
+              </span>
+            </div>
+
+            <!-- Controles -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="pomo-start-btn" onclick="togglePomodoro()" class="px-8 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-base shadow-lg shadow-brand-500/25 transition flex items-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                Iniciar Foco
+              </button>
+              <button onclick="resetPomodoro()" class="px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition">
+                Reiniciar
+              </button>
+              <button onclick="completePomodoroManually()" title="Concluir bloco e salvar minutos estudados agora" class="px-4 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold text-sm transition">
+                Concluir Agora
+              </button>
+            </div>
+
+            <!-- Personalizar Minutos -->
+            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-3 text-xs text-slate-500">
+              <span>Tempo de foco personalizado (min):</span>
+              <input id="custom-pomo-minutes" type="number" min="1" max="120" value="25" onchange="applyCustomMinutes(this.value)" class="w-16 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-bold text-slate-800 dark:text-white" />
+            </div>
+          </div>
+
+          <!-- Histórico de Ciclos Concluídos -->
+          <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-1">Histórico de Sessões</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Blocos de estudo concluídos recentemente</p>
+
+            <div id="pomo-history-list" class="flex-1 space-y-3 overflow-y-auto max-h-96 pr-1">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: LÓGICA COMPLETA, BANCO INICIAL E PERSISTÊNCIA -->
+  <!-- ========================================================= -->
+  <script>
+    // Chave principal no localStorage
+    const STORAGE_KEY = 'study_hub_concursos_v1';
+
+    // Bancos de Editais Pré-configurados por Cargo
+    const DEFAULT_EDITAIS = {
+      aee: {
+        label: 'Professor de Educação Especial / AEE',
+        subjects: [
+          {
+            id: 'port',
+            name: 'Língua Portuguesa',
+            topics: [
+              { id: 'p1', title: 'Compreensão e interpretação de textos variados', theory: true, r24: true, r7: false, r30: false, questions: true, notes: 'Focar em inferência textual e tipologias (dissertativo/injuntivo).' },
+              { id: 'p2', title: 'Coesão e coerência textual; conectivos', theory: true, r24: false, r7: false, r30: false, questions: false, notes: 'Revisar tabela de conjunções adversativas e concessivas.' },
+              { id: 'p3', title: 'Concordância verbal e nominal; Regência e Crase', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'p4', title: 'Pontuação e Sintaxe do período composto', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          },
+          {
+            id: 'info',
+            name: 'Noções de Informática',
+            topics: [
+              { id: 'i1', title: 'Sistemas Operacionais (Windows 10/11) e organização de arquivos', theory: true, r24: true, r7: true, r30: false, questions: true, notes: 'Atalhos: Win+E (Explorador), Win+D (Área de trabalho), Win+L (Bloquear).' },
+              { id: 'i2', title: 'Pacote Office e LibreOffice (Writer/Word, Calc/Excel)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'i3', title: 'Segurança da Informação, backup, malwares e computação em nuvem', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          },
+          {
+            id: 'rlm',
+            name: 'Raciocínio Lógico-Matemático',
+            topics: [
+              { id: 'r1', title: 'Estruturas lógicas, proposições, conectivos e tabela-verdade', theory: true, r24: false, r7: false, r30: false, questions: true, notes: 'Condicional (Se p então q) só é Falsa na Vera Fischer (V -> F = F).' },
+              { id: 'r2', title: 'Equivalências lógicas e negação de proposições (Leis de De Morgan)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'r3', title: 'Porcentagem, razão, proporção e regra de três simples/composta', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          },
+          {
+            id: 'aee_esp',
+            name: 'Legislação Educacional & Educação Especial (AEE)',
+            topics: [
+              { id: 'e1', title: 'LDB (Lei 9.394/96) - Da Educação Especial (Arts. 58 a 60)', theory: true, r24: true, r7: false, r30: false, questions: true, notes: 'Oferta preferencial na rede regular de ensino; início na educação infantil.' },
+              { id: 'e2', title: 'Lei Brasileira de Inclusão - LBI (Estatuto da Pessoa com Deficiência - Lei 13.146/15)', theory: true, r24: false, r7: false, r30: false, questions: false, notes: 'Conceito de barreiras, desenho universal e profissional de apoio escolar.' },
+              { id: 'e3', title: 'Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva (PNEEPEI)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'e4', title: 'Decreto nº 7.611/2011 e Resolução CNE/CEB nº 4/2009 (Diretrizes do AEE)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: 'AEE no contraturno, complementar/suplementar, Sala de Recursos Multifuncionais.' },
+              { id: 'e5', title: 'Plano Educacional Individualizado (PEI), Tecnologia Assistiva e Comunicação Alternativa (CAA)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          }
+        ]
+      },
+      adm: {
+        label: 'Auxiliar / Técnico Administrativo',
+        subjects: [
+          {
+            id: 'port_adm',
+            name: 'Língua Portuguesa',
+            topics: [
+              { id: 'pa1', title: 'Interpretação de textos e Redação Oficial (Manual da Presidência)', theory: true, r24: false, r7: false, r30: false, questions: true, notes: 'Padrão Ofício, pronomes de tratamento e atributos (clareza, concisão, impessoalidade).' },
+              { id: 'pa2', title: 'Ortografia, acentuação gráfica e emprego do hífen', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'pa3', title: 'Concordância, Regência e Crase', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          },
+          {
+            id: 'info_adm',
+            name: 'Informática Aplicada',
+            topics: [
+              { id: 'ia1', title: 'Planilhas Eletrônicas (Excel/Calc): fórmulas PROCV, SE, SOMASES', theory: true, r24: true, r7: false, r30: false, questions: true, notes: '' },
+              { id: 'ia2', title: 'Navegadores, correio eletrônico, intranet e segurança digital', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          },
+          {
+            id: 'adm_pub',
+            name: 'Administração Pública & Direito Administrativo',
+            topics: [
+              { id: 'ad1', title: 'Princípios da Administração Pública (LIMPE - Art. 37 CF/88)', theory: true, r24: true, r7: false, r30: false, questions: true, notes: 'Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência.' },
+              { id: 'ad2', title: 'Atos Administrativos: requisitos (COFIFOMOB) e atributos (PATI)', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' },
+              { id: 'ad3', title: 'Noções de Arquivologia, protocolo e atendimento ao público', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          }
+        ]
+      },
+      custom: {
+        label: 'Personalizado (Meu Edital)',
+        subjects: [
+          {
+            id: 'cust_1',
+            name: 'Disciplina 1 (Clique em + Novo Tópico para editar)',
+            topics: [
+              { id: 'c1', title: 'Tópico Exemplo - Leitura da Lei Seca', theory: false, r24: false, r7: false, r30: false, questions: false, notes: '' }
+            ]
+          }
+        ]
+      }
+    };
+
+    // Banco Inicial de Questões Comentadas
+    const DEFAULT_QUESTIONS = [
+      {
+        id: 'q1',
+        subject: 'Legislação Educacional / AEE',
+        banca: 'Concurso Magistério • Educação Especial',
+        statement: 'De acordo com o Decreto nº 7.611/2011 e as Diretrizes Operacionais para o Atendimento Educacional Especializado (AEE) na Educação Básica, é correto afirmar que o AEE:',
+        options: [
+          'Substitui a escolarização regular do estudante público-alvo da educação especial nas séries iniciais.',
+          'Tem como função complementar ou suplementar a formação do aluno por meio da disponibilização de serviços, recursos de acessibilidade e estratégias, sem caráter substitutivo.',
+          'Deve ocorrer obrigatoriamente no mesmo turno da escolarização regular para evitar evasão escolar.',
+          'Destina-se exclusivamente a estudantes com deficiência intelectual e transtorno do espectro autista.'
+        ],
+        correct: 1,
+        explanation: 'Correto! Conforme o art. 2º do Decreto nº 7.611/2011 e a Res. CNE/CEB nº 4/2009, o AEE tem caráter complementar (para alunos com deficiência e TEA) ou suplementar (para altas habilidades/superdotação), jamais substitutivo da escolarização comum, sendo ofertado prioritariamente no contraturno na Sala de Recursos Multifuncionais.'
+      },
+      {
+        id: 'q2',
+        subject: 'Língua Portuguesa',
+        banca: 'Estilo FGV / CEBRASPE • Conectivos',
+        statement: 'No período: "Embora o edital apresentasse conteúdos extensos, os candidatos mantiveram a disciplina diária de revisões", a oração destacada introduzida pela conjunção "Embora" expressa ideia de:',
+        options: [
+          'Consequência, indicando o resultado obtido pelos candidatos.',
+          'Proporcionalidade, estabelecendo relação simultânea entre os fatos.',
+          'Concessão, admitindo um fato contrário à ação principal sem impedi-la.',
+          'Finalidade, apontando o objetivo central da publicação do edital.'
+        ],
+        correct: 2,
+        explanation: 'Exato! Conjunções como "embora", "ainda que", "mesmo que", "conquanto" e "posto que" introduzem orações subordinadas adverbiais concessivas, indicando um obstáculo ou fato contrário que não impede a realização da oração principal.'
+      },
+      {
+        id: 'q3',
+        subject: 'Informática',
+        banca: 'Estilo VUNESP / IBFC • Atalhos e Segurança',
+        statement: 'Durante a elaboração de um relatório pedagógico no Windows 10/11, um servidor precisa ausentar-se rapidamente de sua estação de trabalho e deseja bloquear a tela imediatamente para proteger os dados sigilosos dos alunos. Qual atalho de teclado executa essa ação?',
+        options: [
+          'Tecla Windows + D',
+          'Tecla Windows + L',
+          'Ctrl + Shift + Esc',
+          'Alt + F4'
+        ],
+        correct: 1,
+        explanation: 'Perfeito! Win + L (Lock) bloqueia imediatamente a sessão do usuário no Windows. Win + D minimiza todas as janelas exibindo a Área de Trabalho; Ctrl + Shift + Esc abre o Gerenciador de Tarefas.'
+      },
+      {
+        id: 'q4',
+        subject: 'Raciocínio Lógico',
+        banca: 'Lógica Proposicional • Equivalência',
+        statement: 'Considere a proposição composta: "Se estudo com método, então sou aprovado". Uma proposição logicamente equivalente a essa frase é:',
+        options: [
+          'Se sou aprovado, então estudo com método.',
+          'Estudo com método e não sou aprovado.',
+          'Se não sou aprovado, então não estudo com método.',
+          'Não estudo com método e sou aprovado.'
+        ],
+        correct: 2,
+        explanation: 'A equivalência contrapositiva de "Se P, então Q" (P → Q) consiste em inverter e negar ambas as proposições: "Se não Q, então não P" (~Q → ~P). Logo: "Se não sou aprovado, então não estudo com método".'
+      },
+      {
+        id: 'q5',
+        subject: 'Administração Pública',
+        banca: 'Direito Administrativo • CF/88',
+        statement: 'A proibição de promoção pessoal de autoridades ou servidores públicos em propagandas de obras, programas e campanhas dos órgãos públicos decorre diretamente do princípio constitucional da:',
+        options: [
+          'Impessoalidade',
+          'Eficiência',
+          'Hierarquia',
+          'Autotutela'
+        ],
+        correct: 0,
+        explanation: 'Conforme o art. 37, § 1º da Constituição Federal, a publicidade dos atos e obras deve ter caráter educativo, informativo ou de orientação social, dela não podendo constar nomes, símbolos ou imagens que caracterizem promoção pessoal — corolário direto do Princípio da Impessoalidade.'
+      }
+    ];
+
+    // Banco Inicial de Flashcards
+    const DEFAULT_FLASHCARDS = [
+      {
+        id: 'fc1',
+        tag: 'Educação Especial • LBI',
+        front: 'Qual a diferença entre Tecnologia Assistiva e Desenho Universal segundo a LBI (Lei 13.146/15)?',
+        back: 'Desenho Universal: concepção de produtos/ambientes para serem usados por TODAS as pessoas sem necessidade de adaptação. Tecnologia Assistiva: produtos, recursos e metodologias que visam promover a funcionalidade e autonomia da pessoa com deficiência.',
+        level: 'Novo'
+      },
+      {
+        id: 'fc2',
+        tag: 'Língua Portuguesa • Crase',
+        front: 'Quando a crase é FACULTATIVA antes de palavras femininas? (Bizu: "Até Minha Maria")',
+        back: '1) Após a preposição ATÉ ("Fui até a/à escola"); 2) Antes de pronome possessivo feminino singular ("Refiro-me a/à minha aluna"); 3) Antes de nome próprio feminino ("Entreguei a/à Maria").',
+        level: 'Novo'
+      },
+      {
+        id: 'fc3',
+        tag: 'Raciocínio Lógico',
+        front: 'Como negar uma proposição condicional "Se P, então Q" (P → Q)?',
+        back: 'Regra do MANÉ: MAntém a primeira (P) e NEga a segunda (~Q), trocando o "Se... então" pelo conectivo "E" (P ∧ ~Q).',
+        level: 'Novo'
+      },
+      {
+        id: 'fc4',
+        tag: 'Administração Pública',
+        front: 'Quais são os 5 requisitos (elementos) do Ato Administrativo? (Bizu: CO-FI-FO-M-OB)',
+        back: 'COmpetência, FInalidade, FOrma, Motivo e OBjeto. (Competência, Finalidade e Forma são sempre vinculados).',
+        level: 'Novo'
+      }
+    ];
+
+    // Estado Global da Aplicação
+    let appState = {
+      theme: 'light',
+      activeCargo: 'aee',
+      editais: JSON.parse(JSON.stringify(DEFAULT_EDITAIS)),
+      questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+      flashcards: JSON.parse(JSON.stringify(DEFAULT_FLASHCARDS)),
+      stats: {
+        questionsAnswered: 0,
+        questionsCorrect: 0,
+        totalStudyMinutes: 0,
+        sessionsHistory: []
+      }
+    };
+
+    // Variáveis de controle de interface (não precisam persistir)
+    let currentQuestionIndex = 0;
+    let filteredQuestionsList = [];
+    let selectedOptionIndex = null;
+    let currentFlashcardIndex = 0;
+    let isFlashcardFlipped = false;
+
+    // Variáveis do Cronômetro Pomodoro
+    let pomoMode = 'focus'; // 'focus' | 'short' | 'long'
+    let pomoSecondsLeft = 25 * 60;
+    let pomoTotalDuration = 25 * 60;
+    let pomoInterval = null;
+    let isPomoRunning = false;
+
+    // =========================================================
+    // INICIALIZAÇÃO & PERSISTÊNCIA
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme(appState.theme);
+      syncCargoSelectors();
+      filteredQuestionsList = [...appState.questions];
+      populateQuestionSubjectFilter();
+      updateAllUI();
+    });
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = {
+            ...appState,
+            ...parsed,
+            stats: {
+              ...appState.stats,
+              ...(parsed.stats || {})
+            }
+          };
+        }
+      } catch (err) {
+        console.error('Erro ao carregar localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Não foi possível salvar no navegador (limite de armazenamento).', 'error');
+      }
+    }
+
+    function updateAllUI() {
+      renderDashboard();
+      renderEdital();
+      renderQuizCard();
+      renderFlashcard();
+      renderPomodoroHistory();
+    }
+
+    // =========================================================
+    // NAVEGAÇÃO ENTRE ABAS & TEMA
+    // =========================================================
+    function switchTab(tabName) {
+      // Esconder todas as seções
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Atualizar estilo dos botões do menu
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.getAttribute('data-tab') === tabName;
+        if (isTarget) {
+          btn.className = 'nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-brand-600 text-white shadow-md shadow-brand-500/20';
+        } else {
+          btn.className = 'nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800';
+        }
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(appState.theme);
+      saveState();
+    }
+
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function handleCargoChange(cargoKey) {
+      appState.activeCargo = cargoKey;
+      syncCargoSelectors();
+      saveState();
+      updateAllUI();
+      showToast(`Foco alterado para: ${appState.editais[cargoKey].label}`, 'info');
+    }
+
+    function syncCargoSelectors() {
+      const desk = document.getElementById('cargo-selector');
+      const mob = document.getElementById('cargo-selector-mobile');
+      if (desk) desk.value = appState.activeCargo;
+      if (mob) mob.value = appState.activeCargo;
+    }
+
+    // =========================================================
+    // 1. DASHBOARD DE DESEMPENHO
+    // =========================================================
+    function renderDashboard() {
+      const currentEdital = appState.editais[appState.activeCargo];
+      document.getElementById('dash-cargo-label').textContent = currentEdital.label;
+
+      let totalTopics = 0;
+      let completedTheory = 0;
+
+      const subjectsProgressContainer = document.getElementById('dashboard-subjects-progress');
+      subjectsProgressContainer.innerHTML = '';
+
+      currentEdital.subjects.forEach(sub => {
+        const subTotal = sub.topics.length;
+        const subDone = sub.topics.filter(t => t.theory).length;
+        totalTopics += subTotal;
+        completedTheory += subDone;
+
+        const pct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.className = 'space-y-1.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2">${escapeHTML(sub.name)}</span>
+            <span class="font-bold text-slate-600 dark:text-slate-400 shrink-0">${subDone}/${subTotal} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+        `;
+        subjectsProgressContainer.appendChild(row);
+      });
+
+      // Card 1: Edital
+      const editalPct = totalTopics > 0 ? Math.round((completedTheory / totalTopics) * 100) : 0;
+      document.getElementById('stat-edital-pct').textContent = `${editalPct}%`;
+      document.getElementById('stat-edital-count').textContent = `${completedTheory}/${totalTopics} tópicos`;
+      document.getElementById('stat-edital-bar').style.width = `${editalPct}%`;
+
+      // Card 2: Questões
+      const qTotal = appState.stats.questionsAnswered;
+      const qHits = appState.stats.questionsCorrect;
+      document.getElementById('stat-questions-total').textContent = qTotal;
+      document.getElementById('stat-questions-hits').textContent = `${qHits} acertos`;
+
+      // Card 3: Taxa de Acerto
+      const acc = qTotal > 0 ? Math.round((qHits / qTotal) * 100) : 0;
+      document.getElementById('stat-accuracy-pct').textContent = `${acc}%`;
+      const badge = document.getElementById('stat-accuracy-badge');
+      if (qTotal === 0) {
+        badge.textContent = 'Sem dados';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500';
+      } else if (acc >= 80) {
+        badge.textContent = 'Excelente';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+      } else if (acc >= 60) {
+        badge.textContent = 'Evoluindo';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+      } else {
+        badge.textContent = 'Reforçar base';
+        badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300';
+      }
+
+      // Card 4: Horas Líquidas
+      const mins = appState.stats.totalStudyMinutes;
+      const hrs = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      document.getElementById('stat-study-hours').textContent = `${hrs}h ${String(remMins).padStart(2, '0')}m`;
+      document.getElementById('stat-study-cycles').textContent = `${appState.stats.sessionsHistory.length} sessões`;
+
+      // Contagem Flashcards
+      document.getElementById('dash-flashcards-count').textContent = `${appState.flashcards.length} cards no baralho`;
+    }
+
+    function confirmResetProgress() {
+      openConfirmModal(
+        'Zerar Estatísticas de Desempenho?',
+        'Isso zerará seu contador de questões resolvidas, taxa de acerto e horas líquidas registradas. Seu edital e seus flashcards cadastrados serão mantidos.',
+        () => {
+          appState.stats = {
+            questionsAnswered: 0,
+            questionsCorrect: 0,
+            totalStudyMinutes: 0,
+            sessionsHistory: []
+          };
+          saveState();
+          updateAllUI();
+          showToast('Métricas zeradas com sucesso.', 'info');
+        }
+      );
+    }
+
+    // =========================================================
+    // 2. EDITAL VERTICALIZADO INTERATIVO
+    // =========================================================
+    function toggleNewTopicModal(show) {
+      const panel = document.getElementById('new-topic-panel');
+      if (show) {
+        panel.classList.remove('hidden');
+        // Popular datalist com disciplinas existentes
+        const datalist = document.getElementById('existing-subjects-list');
+        datalist.innerHTML = '';
+        appState.editais[appState.activeCargo].subjects.forEach(sub => {
+          const opt = document.createElement('option');
+          opt.value = sub.name;
+          datalist.appendChild(opt);
+        });
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function addNewEditalTopic(event) {
+      event.preventDefault();
+      const subName = document.getElementById('input-subject-name').value.trim();
+      const topicTitle = document.getElementById('input-topic-title').value.trim();
+      if (!subName || !topicTitle) return;
+
+      const currentEdital = appState.editais[appState.activeCargo];
+      let subject = currentEdital.subjects.find(s => s.name.toLowerCase() === subName.toLowerCase());
+
+      if (!subject) {
+        subject = {
+          id: 'sub_' + Date.now(),
+          name: subName,
+          topics: []
+        };
+        currentEdital.subjects.push(subject);
+      }
+
+      subject.topics.push({
+        id: 'top_' + Date.now(),
+        title: topicTitle,
+        theory: false,
+        r24: false,
+        r7: false,
+        r30: false,
+        questions: false,
+        notes: ''
+      });
+
+      document.getElementById('input-topic-title').value = '';
+      saveState();
+      renderEdital();
+      renderDashboard();
+      showToast('Tópico adicionado ao edital!', 'success');
+    }
+
+    function toggleTopicCheck(subjectId, topicId, field) {
+      const currentEdital = appState.editais[appState.activeCargo];
+      const sub = currentEdital.subjects.find(s => s.id === subjectId);
+      if (!sub) return;
+      const topic = sub.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      topic[field] = !topic[field];
+      saveState();
+      renderEdital();
+      renderDashboard();
+    }
+
+    function updateTopicNotes(subjectId, topicId, value) {
+      const currentEdital = appState.editais[appState.activeCargo];
+      const sub = currentEdital.subjects.find(s => s.id === subjectId);
+      if (!sub) return;
+      const topic = sub.topics.find(t => t.id === topicId);
+      if (!topic) return;
+
+      topic.notes = value;
+      saveState();
+    }
+
+    function deleteTopic(subjectId, topicId) {
+      openConfirmModal(
+        'Remover Tópico?',
+        'Deseja realmente excluir este tópico do seu edital verticalizado?',
+        () => {
+          const currentEdital = appState.editais[appState.activeCargo];
+          const sub = currentEdital.subjects.find(s => s.id === subjectId);
+          if (sub) {
+            sub.topics = sub.topics.filter(t => t.id !== topicId);
+            if (sub.topics.length === 0) {
+              currentEdital.subjects = currentEdital.subjects.filter(s => s.id !== subjectId);
+            }
+            saveState();
+            renderEdital();
+            renderDashboard();
+            showToast('Tópico removido.', 'info');
+          }
+        }
+      );
+    }
+
+    function renderEdital() {
+      const container = document.getElementById('edital-container');
+      const searchTerm = (document.getElementById('edital-search')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('edital-status-filter')?.value || 'all';
+      const currentEdital = appState.editais[appState.activeCargo];
+
+      container.innerHTML = '';
+
+      currentEdital.subjects.forEach(sub => {
+        // Filtrar tópicos
+        const filteredTopics = sub.topics.filter(t => {
+          const matchesText = t.title.toLowerCase().includes(searchTerm) || (t.notes && t.notes.toLowerCase().includes(searchTerm));
+          if (!matchesText) return false;
+          if (statusFilter === 'pending') return !t.theory;
+          if (statusFilter === 'completed') return t.theory;
+          return true;
+        });
+
+        if (filteredTopics.length === 0) return;
+
+        const doneCount = sub.topics.filter(t => t.theory).length;
+        const pct = Math.round((doneCount / sub.topics.length) * 100);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm';
+
+        let topicsHTML = filteredTopics.map(t => {
+          const hasNotes = t.notes && t.notes.trim().length > 0;
+          return `
+            <div class="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition">
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Título do Tópico -->
+                <div class="flex items-start gap-3 flex-1">
+                  <button onclick="toggleTopicCheck('${sub.id}', '${t.id}', 'theory')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${t.theory ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-brand-500'}">
+                    ${t.theory ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+                  </button>
+                  <div class="flex-1">
+                    <p class="text-sm font-semibold ${t.theory ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'} leading-snug">
+                      ${escapeHTML(t.title)}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Checkboxes de Ciclo (Teoria, 24h, 7d, 30d, Questões) + Ações -->
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pl-9 lg:pl-0">
+                  ${renderCheckPill(sub.id, t.id, 'theory', 'Teoria', t.theory, 'emerald')}
+                  ${renderCheckPill(sub.id, t.id, 'r24', '24h', t.r24, 'sky')}
+                  ${renderCheckPill(sub.id, t.id, 'r7', '7d', t.r7, 'indigo')}
+                  ${renderCheckPill(sub.id, t.id, 'r30', '30d', t.r30, 'violet')}
+                  ${renderCheckPill(sub.id, t.id, 'questions', 'Questões', t.questions, 'amber')}
+
+                  <button onclick="document.getElementById('notes-${t.id}').classList.toggle('hidden')" title="Anotações e Links" class="p-2 rounded-lg text-xs font-semibold ${hasNotes ? 'bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'} transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/>
+                    </svg>
+                  </button>
+
+                  <button onclick="deleteTopic('${sub.id}', '${t.id}')" title="Excluir tópico" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Campo de Anotações Rápidas / Links de Aula -->
+              <div id="notes-${t.id}" class="${hasNotes ? '' : 'hidden'} mt-3 pl-9">
+                <input
+                  type="text"
+                  value="${escapeHTML(t.notes || '')}"
+                  oninput="updateTopicNotes('${sub.id}', '${t.id}', this.value)"
+                  placeholder="Adicione um bizu rápido, artigo de lei ou link da videoaula..."
+                  class="w-full px-3 py-2 rounded-xl bg-amber-50/60 dark:bg-slate-800/90 border border-amber-200/70 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="px-5 py-4 bg-slate-50/90 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>
+              <h2 class="text-base font-bold text-slate-900 dark:text-white">${escapeHTML(sub.name)}</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${doneCount}/${sub.topics.length} concluídos (${pct}%)</span>
+              <div class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div class="h-full bg-brand-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div>${topicsHTML}</div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (container.innerHTML === '') {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-10 text-center">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Nenhum tópico encontrado com o filtro atual.</p>
+          </div>
+        `;
+      }
+    }
+
+    function renderCheckPill(subId, topicId, field, label, active, color) {
+      const activeClasses = {
+        emerald: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800',
+        sky: 'bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950 dark:text-sky-300 dark:border-sky-800',
+        indigo: 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950 dark:text-indigo-300 dark:border-indigo-800',
+        violet: 'bg-violet-100 text-violet-800 border-violet-300 dark:bg-violet-950 dark:text-violet-300 dark:border-violet-800',
+        amber: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800'
+      };
+      const cls = active
+        ? activeClasses[color]
+        : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-300';
+
+      return `
+        <button onclick="toggleTopicCheck('${subId}', '${topicId}', '${field}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${cls}">
+          ${active ? '✓ ' : ''}${label}
+        </button>
+      `;
+    }
+
+    // =========================================================
+    // 3. BANCO DE QUESTÕES & SIMULADOS
+    // =========================================================
+    function populateQuestionSubjectFilter() {
+      const select = document.getElementById('quiz-subject-filter');
+      if (!select) return;
+      const subjects = [...new Set(appState.questions.map(q => q.subject))];
+      select.innerHTML = '<option value="all">Todas as Disciplinas (' + appState.questions.length + ')</option>';
+      subjects.forEach(sub => {
+        const count = appState.questions.filter(q => q.subject === sub).length;
+        const opt = document.createElement('option');
+        opt.value = sub;
+        opt.textContent = `${sub} (${count})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function filterQuestions() {
+      const selected = document.getElementById('quiz-subject-filter').value;
+      if (selected === 'all') {
+        filteredQuestionsList = [...appState.questions];
+      } else {
+        filteredQuestionsList = appState.questions.filter(q => q.subject === selected);
+      }
+      currentQuestionIndex = 0;
+      selectedOptionIndex = null;
+      renderQuizCard();
+    }
+
+    function toggleNewQuestionForm() {
+      document.getElementById('new-question-panel').classList.toggle('hidden');
+    }
+
+    function addNewQuestion(event) {
+      event.preventDefault();
+      const newQ = {
+        id: 'q_' + Date.now(),
+        subject: document.getElementById('q-subject').value.trim(),
+        banca: document.getElementById('q-banca').value.trim(),
+        statement: document.getElementById('q-statement').value.trim(),
+        options: [
+          document.getElementById('q-opt-0').value.trim(),
+          document.getElementById('q-opt-1').value.trim(),
+          document.getElementById('q-opt-2').value.trim(),
+          document.getElementById('q-opt-3').value.trim()
+        ],
+        correct: parseInt(document.getElementById('q-correct').value, 10),
+        explanation: document.getElementById('q-explanation').value.trim()
+      };
+
+      appState.questions.unshift(newQ);
+      saveState();
+      populateQuestionSubjectFilter();
+      filterQuestions();
+      event.target.reset();
+      toggleNewQuestionForm();
+      showToast('Nova questão cadastrada com sucesso!', 'success');
+    }
+
+    function renderQuizCard() {
+      const container = document.getElementById('quiz-card-container');
+      if (!filteredQuestionsList.length) {
+        container.innerHTML = '<p class="text-center text-slate-500 py-8">Nenhuma questão encontrada.</p>';
+        return;
+      }
+
+      const q = filteredQuestionsList[currentQuestionIndex];
+      const letters = ['A', 'B', 'C', 'D'];
+      const isAnswered = selectedOptionIndex !== null;
+
+      const optionsHTML = q.options.map((optText, idx) => {
+        let styleClass = 'border-slate-200 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50/40 dark:hover:bg-brand-950/30';
+        let badgeClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+
+        if (isAnswered) {
+          if (idx === q.correct) {
+            styleClass = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-950 dark:text-emerald-100';
+            badgeClass = 'bg-emerald-600 text-white';
+          } else if (idx === selectedOptionIndex) {
+            styleClass = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/50 text-rose-950 dark:text-rose-100';
+            badgeClass = 'bg-rose-600 text-white';
+          } else {
+            styleClass = 'border-slate-200 dark:border-slate-800 opacity-60';
+          }
+        }
+
+        return `
+          <button
+            onclick="answerQuestion(${idx})"
+            ${isAnswered ? 'disabled' : ''}
+            class="w-full p-4 rounded-2xl border-2 text-left flex items-start gap-3.5 transition-all ${styleClass}"
+          >
+            <span class="w-8 h-8 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 ${badgeClass}">
+              ${letters[idx]}
+            </span>
+            <span class="text-sm sm:text-base leading-relaxed pt-0.5">${escapeHTML(optText)}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400 text-xs font-bold">
+              ${escapeHTML(q.subject)}
+            </span>
+            <span class="text-xs font-medium text-slate-400">${escapeHTML(q.banca)}</span>
+          </div>
+          <span class="text-xs font-bold text-slate-500">
+            Questão ${currentQuestionIndex + 1} de ${filteredQuestionsList.length}
+          </span>
+        </div>
+
+        <p class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-relaxed mb-6">
+          ${escapeHTML(q.statement)}
+        </p>
+
+        <div class="space-y-3 mb-6">
+          ${optionsHTML}
+        </div>
+
+        ${isAnswered ? `
+          <div class="p-5 rounded-2xl ${selectedOptionIndex === q.correct ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800' : 'bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800'} mb-6 fade-in">
+            <div class="flex items-center gap-2 font-bold text-sm mb-1.5 ${selectedOptionIndex === q.correct ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300'}">
+              <span>${selectedOptionIndex === q.correct ? '✓ Parabéns! Resposta Correta.' : `✕ Gabarito Oficial: Letra ${letters[q.correct]}`}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              <strong>Comentário:</strong> ${escapeHTML(q.explanation)}
+            </p>
+          </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+          <button onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+            &larr; Anterior
+          </button>
+          <button onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            Próxima Questão &rarr;
+          </button>
+        </div>
+      `;
+    }
+
+    function answerQuestion(optionIdx) {
+      if (selectedOptionIndex !== null) return;
+      selectedOptionIndex = optionIdx;
+
+      const q = filteredQuestionsList[currentQuestionIndex];
+      appState.stats.questionsAnswered += 1;
+      if (optionIdx === q.correct) {
+        appState.stats.questionsCorrect += 1;
+      }
+
+      saveState();
+      renderQuizCard();
+      renderDashboard();
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex = (currentQuestionIndex + 1) % filteredQuestionsList.length;
+      selectedOptionIndex = null;
+      renderQuizCard();
+    }
+
+    function prevQuestion() {
+      currentQuestionIndex = (currentQuestionIndex - 1 + filteredQuestionsList.length) % filteredQuestionsList.length;
+      selectedOptionIndex = null;
+      renderQuizCard();
+    }
+
+    // =========================================================
+    // 4. FLASHCARDS DE MEMORIZAÇÃO ATIVA
+    // =========================================================
+    function toggleNewFlashcardForm() {
+      document.getElementById('new-flashcard-panel').classList.toggle('hidden');
+    }
+
+    function addNewFlashcard(event) {
+      event.preventDefault();
+      const tag = document.getElementById('fc-tag').value.trim();
+      const front = document.getElementById('fc-front').value.trim();
+      const back = document.getElementById('fc-back').value.trim();
+
+      appState.flashcards.unshift({
+        id: 'fc_' + Date.now(),
+        tag,
+        front,
+        back,
+        level: 'Novo'
+      });
+
+      currentFlashcardIndex = 0;
+      isFlashcardFlipped = false;
+      saveState();
+      renderFlashcard();
+      renderDashboard();
+      event.target.reset();
+      toggleNewFlashcardForm();
+      showToast('Novo flashcard adicionado ao baralho!', 'success');
+    }
+
+    function flipFlashcard() {
+      isFlashcardFlipped = !isFlashcardFlipped;
+      const inner = document.getElementById('flashcard-inner');
+      if (isFlashcardFlipped) {
+        inner.classList.add('rotate-y-180');
+      } else {
+        inner.classList.remove('rotate-y-180');
+      }
+    }
+
+    function rateFlashcard(difficulty) {
+      if (!appState.flashcards.length) return;
+      const card = appState.flashcards[currentFlashcardIndex];
+
+      if (difficulty === 'hard') {
+        card.level = 'Revisar Urgente';
+      } else if (difficulty === 'medium') {
+        card.level = 'Em Revisão';
+      } else {
+        card.level = 'Dominado';
+      }
+
+      saveState();
+
+      // Avança para o próximo card desvirado
+      isFlashcardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+
+      setTimeout(() => {
+        currentFlashcardIndex = (currentFlashcardIndex + 1) % appState.flashcards.length;
+        renderFlashcard();
+      }, 180);
+    }
+
+    function renderFlashcard() {
+      if (!appState.flashcards.length) return;
+      const card = appState.flashcards[currentFlashcardIndex];
+      document.getElementById('fc-counter').textContent = `Card ${currentFlashcardIndex + 1} de ${appState.flashcards.length}`;
+      document.getElementById('fc-level-badge').textContent = card.level;
+      document.getElementById('fc-card-tag').textContent = card.tag;
+      document.getElementById('fc-card-front').textContent = card.front;
+      document.getElementById('fc-card-back').textContent = card.back;
+    }
+
+    // =========================================================
+    // 5. CRONÔMETRO POMODORO & WEB AUDIO API
+    // =========================================================
+    function setPomodoroMode(mode) {
+      pausePomodoro();
+      pomoMode = mode;
+
+      const customFocus = parseInt(document.getElementById('custom-pomo-minutes')?.value, 10) || 25;
+      if (mode === 'focus') pomoSecondsLeft = customFocus * 60;
+      if (mode === 'short') pomoSecondsLeft = 5 * 60;
+      if (mode === 'long') pomoSecondsLeft = 15 * 60;
+
+      pomoTotalDuration = pomoSecondsLeft;
+
+      // Atualiza botões visuais
+      ['focus', 'short', 'long'].forEach(m => {
+        const btn = document.getElementById(`pomo-mode-${m}`);
+        if (m === mode) {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm transition';
+        } else {
+          btn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 transition';
+        }
+      });
+
+      document.getElementById('pomo-status-label').textContent = mode === 'focus' ? 'Pronto para focar' : 'Hora de descansar';
+      updatePomodoroDisplay();
+    }
+
+    function applyCustomMinutes(val) {
+      const mins = Math.max(1, Math.min(120, parseInt(val, 10) || 25));
+      if (pomoMode === 'focus' && !isPomoRunning) {
+        pomoSecondsLeft = mins * 60;
+        pomoTotalDuration = pomoSecondsLeft;
+        updatePomodoroDisplay();
+      }
+    }
+
+    function togglePomodoro() {
+      if (isPomoRunning) {
+        pausePomodoro();
+      } else {
+        startPomodoro();
+      }
+    }
+
+    function startPomodoro() {
+      isPomoRunning = true;
+      const btn = document.getElementById('pomo-start-btn');
+      btn.innerHTML = `
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+        Pausar
+      `;
+      btn.classList.replace('bg-brand-600', 'bg-amber-600');
+      btn.classList.replace('hover:bg-brand-700', 'hover:bg-amber-700');
+
+      document.getElementById('pomo-status-label').textContent = pomoMode === 'focus' ? 'Foco em andamento...' : 'Pausa ativa...';
+      document.getElementById('header-timer-dot').classList.add('animate-ping');
+
+      pomoInterval = setInterval(() => {
+        if (pomoSecondsLeft > 0) {
+          pomoSecondsLeft--;
+          updatePomodoroDisplay();
+        } else {
+          finishPomodoroCycle();
+        }
+      }, 1000);
+    }
+
+    function pausePomodoro() {
+      isPomoRunning = false;
+      clearInterval(pomoInterval);
+      const btn = document.getElementById('pomo-start-btn');
+      if (btn) {
+        btn.innerHTML = `
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Continuar
+        `;
+        btn.classList.replace('bg-amber-600', 'bg-brand-600');
+        btn.classList.replace('hover:bg-amber-700', 'hover:bg-brand-700');
+      }
+      document.getElementById('header-timer-dot')?.classList.remove('animate-ping');
+    }
+
+    function resetPomodoro() {
+      pausePomodoro();
+      setPomodoroMode(pomoMode);
+      const btn = document.getElementById('pomo-start-btn');
+      btn.innerHTML = `
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        Iniciar Foco
+      `;
+    }
+
+    function completePomodoroManually() {
+      if (pomoMode !== 'focus') {
+        showToast('Mude para o modo Foco para registrar minutos de estudo.', 'info');
+        return;
+      }
+      const elapsedSeconds = pomoTotalDuration - pomoSecondsLeft;
+      const minsStudied = Math.max(1, Math.round(elapsedSeconds / 60) || Math.round(pomoTotalDuration / 60));
+      recordStudySession(minsStudied);
+      playChimeSound();
+      resetPomodoro();
+    }
+
+    function finishPomodoroCycle() {
+      pausePomodoro();
+      playChimeSound();
+
+      if (pomoMode === 'focus') {
+        const minsStudied = Math.max(1, Math.round(pomoTotalDuration / 60));
+        recordStudySession(minsStudied);
+        showToast(`Ciclo de ${minsStudied} min concluído e registrado!`, 'success');
+        setPomodoroMode('short');
+      } else {
+        showToast('Pausa finalizada! Pronto para o próximo ciclo?', 'info');
+        setPomodoroMode('focus');
+      }
+    }
+
+    function recordStudySession(minutes) {
+      const subject = document.getElementById('pomo-subject-select')?.value || 'Estudo Geral';
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+      appState.stats.totalStudyMinutes += minutes;
+      appState.stats.sessionsHistory.unshift({
+        id: Date.now(),
+        subject,
+        minutes,
+        timestamp: `${dateStr} às ${timeStr}`
+      });
+
+      saveState();
+      renderPomodoroHistory();
+      renderDashboard();
+    }
+
+    function updatePomodoroDisplay() {
+      const m = Math.floor(pomoSecondsLeft / 60);
+      const s = pomoSecondsLeft % 60;
+      const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('pomo-display').textContent = formatted;
+      document.getElementById('header-timer-display').textContent = formatted;
+    }
+
+    function renderPomodoroHistory() {
+      const list = document.getElementById('pomo-history-list');
+      if (!appState.stats.sessionsHistory.length) {
+        list.innerHTML = `
+          <div class="text-center py-10 text-xs text-slate-400">
+            Nenhum ciclo concluído ainda.<br/>Inicie o cronômetro para registrar suas horas líquidas!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = appState.stats.sessionsHistory.map(item => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between">
+          <div>
+            <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHTML(item.subject)}</p>
+            <span class="text-[11px] text-slate-400">${item.timestamp}</span>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+            +${item.minutes} min
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // Alerta sonoro suave via Web Audio API (Zero arquivos externos)
+    function playChimeSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // Dó, Mi, Sol
+
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + i * 0.15 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.15 + 0.6);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.15);
+          osc.stop(ctx.currentTime + i * 0.15 + 0.65);
+        });
+      } catch (e) {
+        // Ignora caso o navegador bloqueie áudio automático
+      }
+    }
+
+    // =========================================================
+    // EXPORTAÇÃO / IMPORTAÇÃO DE BACKUP JSON
+    // =========================================================
+    function exportBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `study-hub-concursos-backup-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado com sucesso!', 'success');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && imported.editais && imported.stats) {
+            appState = imported;
+            saveState();
+            syncCargoSelectors();
+            filteredQuestionsList = [...appState.questions];
+            populateQuestionSubjectFilter();
+            updateAllUI();
+            showToast('Backup restaurado com sucesso!', 'success');
+          } else {
+            showToast('Arquivo JSON inválido para o Study Hub.', 'error');
+          }
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // COMPONENTES DE UI AUXILIARES (TOAST & MODAL & SANITIZE)
+    // =========================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700'
+      };
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
